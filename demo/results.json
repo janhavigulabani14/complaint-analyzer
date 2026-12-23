@@ -1,0 +1,17 @@
+{
+  "product": {
+    "accuracy": 0.8150887573964497,
+    "top3_accuracy": 0.9590236686390533,
+    "macro_f1": 0.7391769427331467,
+    "share_answered": 0.7492603550295858,
+    "accuracy_when_answering": 0.8985192497532083
+  },
+  "test_rows": 6760,
+  "issue": {
+    "accuracy": 0.5220414201183432,
+    "top3_accuracy": 0.7853550295857988,
+    "macro_f1": 0.2598703526394579,
+    "share_answered": 0.10340236686390533,
+    "accuracy_when_answering": 0.876967095851216
+  }
+}

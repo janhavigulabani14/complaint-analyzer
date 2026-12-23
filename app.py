@@ -40,7 +40,8 @@ if st.button("Analyze", type="primary"):
     sure = confidence[0] >= router.threshold
     st.subheader(labels[0] if sure else NOT_SURE)
     st.caption(f"Confidence {confidence[0]:.0%}" + ("" if sure else f". Best guess: {labels[0]}"))
-    st.markdown("**Most likely issues**\n" + "".join(f"\n1. {name}" for name in model.top([text])[0]))
+    heading = "Most likely issues" if sure else "Possible issues (low confidence)"
+    st.markdown(f"**{heading}**\n" + "".join(f"\n1. {name}" for name in model.top([text])[0]))
 
     st.markdown("**Similar past complaints**")
     for row in model.similar(text).itertuples():

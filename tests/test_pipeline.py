@@ -147,3 +147,20 @@ def test_app(raw_dir, tmp_path, monkeypatch):
     assert not app.exception
     assert app.subheader[0].value in ("Debt", "Not sure (send to a person)") and app.expander
     assert any("1. Attempts to collect debt" in m.value for m in app.markdown)
+
+
+def test_public_demo(raw_dir, tmp_path, monkeypatch):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    folder = tmp_path / "demo"
+    main(["demo", "--raw", str(raw_dir), "--demo-dir", str(folder)])
+    for model in joblib.load(folder / "models.joblib").values():
+        assert model.library is None and model.matrix is None
+    assert "scikit-learn==" in (folder / "requirements.txt").read_text()
+
+    monkeypatch.setenv("COMPLAINT_DEMO", str(folder))
+    script = Path(__file__).parents[1] / "demo" / "streamlit_app.py"
+    app = testing.AppTest.from_file(str(script), default_timeout=30).run()
+    assert not app.exception and not app.subheader
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.subheader[0].value in ("Debt", "Not sure (send to a person)")

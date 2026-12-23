@@ -1,16 +1,18 @@
-"""Command line: python run.py download | train | compare | overlaps
+"""Command line: python run.py download | train | compare | overlaps | demo
 
 download   get the complaint files
 train      train and score the fast TF-IDF model
 compare    train TF-IDF, embeddings and a blend, and keep the best
            add --label product to predict the product (which team) instead
 overlaps   list the issues the saved model mixes up most
+demo       build the small models used by the public demo
 """
 from __future__ import annotations
 
 import argparse
 import json
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -123,12 +125,38 @@ def overlaps(out_dir: Path, top: int = 15) -> pd.DataFrame:
     return table
 
 
+def build_demo(args, demo_dir: Path) -> dict:
+    """Small TF-IDF models with no complaint text inside, for a free web host."""
+    frame = load(args.raw, args.max_rows)
+    models, results = {}, {}
+    for label in ("product", "issue"):
+        data = frame.dropna(subset=[label]).assign(issue=lambda f: f[label])
+        train_set, val_set, test_set = time_split(data)
+        # min_df=10 keeps rare words, such as names, out of the published file.
+        model = TfidfModel(args.min_count, max_features=20_000, min_df=10).fit(train_set).shrink()
+        model.choose_threshold(val_set, args.target)
+        models[label], results[label] = model, score(model, test_set)
+        results["test_rows"] = len(test_set)
+    demo_dir.mkdir(parents=True, exist_ok=True)
+    joblib.dump(models, demo_dir / "models.joblib", compress=3)
+    (demo_dir / "results.json").write_text(json.dumps(results, indent=2))
+    # The web host needs the same library versions that made the models.
+    packages = ["joblib", "numpy", "pandas", "scikit-learn", "scipy", "streamlit"]
+    (demo_dir / "requirements.txt").write_text(
+        "".join(f"{name}=={version(name)}\n" for name in packages))
+    size = (demo_dir / "models.joblib").stat().st_size / 1e6
+    print(json.dumps(results, indent=2))
+    print(f"Saved {demo_dir}/models.joblib ({size:.1f} MB)")
+    return results
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["download", "train", "compare", "overlaps"])
+    parser.add_argument("command", choices=["download", "train", "compare", "overlaps", "demo"])
     parser.add_argument("--raw", type=Path, default=Path("data/raw"))
     parser.add_argument("--out", type=Path, default=Path("artifacts"))
+    parser.add_argument("--demo-dir", type=Path, default=Path("demo"))
     parser.add_argument("--max-rows", type=int, default=60_000)
     parser.add_argument("--target", type=float, default=0.90)
     parser.add_argument("--min-count", type=int, default=20)
@@ -142,6 +170,8 @@ def main(argv=None):
         return download(args.raw)
     if args.command == "overlaps":
         return overlaps(args.out)
+    if args.command == "demo":
+        return build_demo(args, args.demo_dir)
     if args.command == "train":
         return run_models(args, [tfidf])
     return run_models(args, [

@@ -85,9 +85,19 @@ class SingleModel(BaseModel):
 
 
 class TfidfModel(SingleModel):
+    def __init__(self, min_label_count: int = 20, max_features: int = 50_000, min_df: int = 2):
+        super().__init__(min_label_count)
+        self.max_features, self.min_df = max_features, min_df
+
+    def shrink(self):
+        """Drop the stored complaints so the file is small and safe to publish."""
+        self.library = self.matrix = None
+        self.classifier.coef_ = self.classifier.coef_.astype(np.float32)
+        return self
+
     def fit_features(self, texts):
         self.vectorizer = TfidfVectorizer(
-            ngram_range=(1, 2), min_df=2, max_features=50_000,
+            ngram_range=(1, 2), min_df=self.min_df, max_features=self.max_features,
             sublinear_tf=True, stop_words="english",
         )
         return self.vectorizer.fit_transform(texts)

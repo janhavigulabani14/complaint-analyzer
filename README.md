@@ -4,7 +4,12 @@ Routes consumer finance complaints to the right product team, suggests the three
 
 **On 6,760 newer complaints it had never seen, it routed 77% on its own and was right 90% of the time.** The rest go to a person.
 
-**Status:** routing and issue suggestions work. An LLM comparison and an online demo come next.
+| Clear complaint | Vague complaint |
+| --- | --- |
+| *"A collection agency keeps calling me about a medical bill I already paid. I asked them for proof in writing and they never sent anything."* | *"I am very unhappy with how this company treated me."* |
+| ![Routed to Debt collection with 99% confidence](images/confident.png) | ![Not sure, 45% confidence, sent to a person](images/not-sure.png) |
+
+**Status:** routing and issue suggestions work. An LLM comparison comes next.
 
 ## Results
 
@@ -43,6 +48,8 @@ python run.py compare --label product   # which team should get it
 python run.py overlaps   # which issues get mixed up
 streamlit run app.py
 ```
+
+`python run.py demo` builds the small TF-IDF models for the public demo in `demo/`. They contain no complaint text.
 
 If your computer struggles, train on less data: `python run.py compare --max-rows 20000`. For the fast baseline alone, use `python run.py train`.
 

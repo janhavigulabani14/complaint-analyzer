@@ -2,6 +2,8 @@
 
 Routes consumer finance complaints to the right product team, suggests the three most likely issues, and passes a complaint to a person when it isn't sure.
 
+**[Try the live demo](https://complaint-router123.streamlit.app/)**
+
 **On 6,760 newer complaints it had never seen, it routed 77% on its own and was right 90% of the time.** The rest go to a person.
 
 | Clear complaint | Vague complaint |
@@ -49,7 +51,7 @@ python run.py overlaps   # which issues get mixed up
 streamlit run app.py
 ```
 
-`python run.py demo` builds the small TF-IDF models for the public demo in `demo/`. They contain no complaint text.
+`python run.py demo` builds the small TF-IDF models for the public demo in `demo/`. They contain no complaint text. The demo skips the embedding model to stay light, so its scores are slightly lower than the blend and are shown on the page.
 
 If your computer struggles, train on less data: `python run.py compare --max-rows 20000`. For the fast baseline alone, use `python run.py train`.
 
@@ -63,6 +65,7 @@ The CFPB removed complaint narratives from its live database in September 2026. 
 - **Copies removed.** Many complaints are the same template letter: 4,346 of 44,336 (9.8%) were copies. Without this step, copies would appear in both train and test and inflate the scores.
 - **Allowed to abstain.** The confidence cutoff is chosen on validation data to reach 90% accuracy, then checked on the test set.
 - **Best model chosen on validation.** Test scores are only for reporting. The mistakes and overlaps reports also use validation data.
+- **Too little detail means "not sure".** Testing the live demo showed that the word-only model could be 86% confident from two common words. The demo now needs at least five known words or phrases before it answers.
 - **Rare issues count.** Issues too rare to learn stay in the test set and count as mistakes.
 
 ## Limits

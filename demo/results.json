@@ -3,8 +3,8 @@
     "accuracy": 0.8150887573964497,
     "top3_accuracy": 0.9590236686390533,
     "macro_f1": 0.7391769427331467,
-    "share_answered": 0.7492603550295858,
-    "accuracy_when_answering": 0.8985192497532083
+    "share_answered": 0.7494082840236687,
+    "accuracy_when_answering": 0.8979470983024083
   },
   "test_rows": 6760,
   "issue": {

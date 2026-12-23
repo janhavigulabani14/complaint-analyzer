@@ -42,6 +42,9 @@ st.write(
 )
 
 
+st.markdown(f"Trained on public CFPB complaints. [See the code and full results]({REPO})")
+
+
 def use_example(example: str) -> None:
     st.session_state["text"] = example
 
@@ -60,6 +63,9 @@ if st.button("Route it", type="primary") or text in EXAMPLES.values():
     team, confidence = team_model.predict([cleaned])
     sure = confidence[0] >= team_model.threshold
     st.subheader(team[0] if sure else NOT_SURE)
+    if confidence[0] == 0:
+        st.write("There isn't enough detail here to choose a team.")
+        st.stop()
     st.caption(f"Confidence {confidence[0]:.0%}. It answers at {team_model.threshold:.0%} or higher.")
     if sure:
         st.markdown("**Most likely issues**\n" + "".join(
@@ -67,5 +73,3 @@ if st.button("Route it", type="primary") or text in EXAMPLES.values():
     else:
         st.write(f"Its best guess is {team[0]}, but not strongly enough to act on.")
 
-st.divider()
-st.markdown(f"Trained on public CFPB complaints. [See the code and full results]({REPO})")

@@ -85,9 +85,19 @@ class SingleModel(BaseModel):
 
 
 class TfidfModel(SingleModel):
+    # Texts with fewer known words and phrases than this always go to a person.
+    # Without it, two common words can look like strong evidence.
+    min_terms = 0
+
     def __init__(self, min_label_count: int = 20, max_features: int = 50_000, min_df: int = 2):
         super().__init__(min_label_count)
         self.max_features, self.min_df = max_features, min_df
+
+    def predict(self, texts):
+        texts = list(texts)
+        labels, confidence = super().predict(texts)
+        known = (self.features(texts) != 0).sum(axis=1)
+        return labels, np.where(np.asarray(known).ravel() < self.min_terms, 0.0, confidence)
 
     def shrink(self):
         """Drop the stored complaints so the file is small and safe to publish."""

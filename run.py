@@ -134,6 +134,7 @@ def build_demo(args, demo_dir: Path) -> dict:
         train_set, val_set, test_set = time_split(data)
         # min_df=10 keeps rare words, such as names, out of the published file.
         model = TfidfModel(args.min_count, max_features=20_000, min_df=10).fit(train_set).shrink()
+        model.min_terms = 5
         model.choose_threshold(val_set, args.target)
         models[label], results[label] = model, score(model, test_set)
         results["test_rows"] = len(test_set)

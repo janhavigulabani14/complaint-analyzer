@@ -164,3 +164,10 @@ def test_public_demo(raw_dir, tmp_path, monkeypatch):
     app.button[0].click().run()
     assert not app.exception
     assert app.subheader[0].value in ("Debt", "Not sure (send to a person)")
+
+
+def test_too_little_detail_goes_to_a_person(raw_dir):
+    model = TfidfModel().fit(load(raw_dir))
+    model.min_terms = 5
+    _, confidence = model.predict(["debt", "collector debt calls owe letter validate agency paid"])
+    assert confidence[0] == 0 and confidence[1] > 0
